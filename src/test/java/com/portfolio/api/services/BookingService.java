@@ -4,6 +4,7 @@ import com.portfolio.api.constants.ApiEndpoints;
 import com.portfolio.api.models.request.BookingRequest;
 import com.portfolio.api.specs.RequestSpecFactory;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 
 import java.util.Map;
 
@@ -44,9 +45,10 @@ public class BookingService {
             BookingRequest booking,
             String token) {
 
-        return given()
-                .spec(RequestSpecFactory.jsonSpec())
-                .cookie("token", token)
+        return withOptionalToken(
+                RequestSpecFactory.jsonSpec(),
+                token
+        )
                 .pathParam("id", bookingId)
                 .body(booking)
                 .when()
@@ -58,20 +60,24 @@ public class BookingService {
             Map<String, Object> updates,
             String token) {
 
-        return given()
-                .spec(RequestSpecFactory.jsonSpec())
-                .cookie("token", token)
+        return withOptionalToken(
+                RequestSpecFactory.jsonSpec(),
+                token
+        )
                 .pathParam("id", bookingId)
                 .body(updates)
                 .when()
                 .patch(ApiEndpoints.BOOKING_BY_ID);
     }
 
-    public Response deleteBooking(int bookingId, String token) {
+    public Response deleteBooking(
+            int bookingId,
+            String token) {
 
-        return given()
-                .spec(RequestSpecFactory.baseSpec())
-                .cookie("token", token)
+        return withOptionalToken(
+                RequestSpecFactory.baseSpec(),
+                token
+        )
                 .pathParam("id", bookingId)
                 .when()
                 .delete(ApiEndpoints.BOOKING_BY_ID);
@@ -87,5 +93,19 @@ public class BookingService {
                 .queryParam("lastname", lastname)
                 .when()
                 .get(ApiEndpoints.BOOKING);
+    }
+
+    private RequestSpecification withOptionalToken(
+            RequestSpecification specification,
+            String token) {
+
+        RequestSpecification request =
+                given().spec(specification);
+
+        if (token != null) {
+            request.cookie("token", token);
+        }
+
+        return request;
     }
 }

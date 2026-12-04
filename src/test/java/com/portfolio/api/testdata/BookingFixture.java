@@ -1,0 +1,120 @@
+package com.portfolio.api.testdata;
+
+import com.portfolio.api.models.request.BookingRequest;
+import com.portfolio.api.models.response.BookingResponse;
+import com.portfolio.api.services.BookingService;
+import com.portfolio.api.utils.TokenManager;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+
+import static org.testng.Assert.*;
+
+public final class BookingFixture implements AutoCloseable {
+
+    private final BookingService bookingService;
+    private final BookingRequest request;
+    private final String token;
+
+    private Integer bookingId;
+
+    private BookingFixture(BookingRequest request) {
+
+        this.bookingService = new BookingService();
+        this.request = request;
+        this.token = TokenManager.generateToken();
+    }
+
+    public static BookingFixture create() {
+
+        BookingFixture fixture = new BookingFixture(
+                BookingDataFactory.createValidBooking()
+        );
+
+        try {
+
+            fixture.createBooking();
+            return fixture;
+
+        } catch (RuntimeException | Error failure) {
+
+            try {
+                fixture.close();
+            } catch (RuntimeException | Error cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+
+            throw failure;
+        }
+    }
+
+    private void createBooking() {
+
+        Response response = bookingService.createBooking(request);
+
+        response.then()
+                .statusCode(200)
+                .contentType(ContentType.JSON);
+
+        bookingId = response.jsonPath()
+                .getObject("bookingid", Integer.class);
+
+        assertNotNull(bookingId, "Booking ID must not be null");
+
+        assertTrue(bookingId > 0,
+                "Booking ID must be positive");
+
+        BookingResponse createdBooking =
+                response.as(BookingResponse.class);
+
+        assertEquals(
+                createdBooking.booking(),
+                request,
+                "Created booking must match request"
+        );
+    }
+
+    public int getBookingId() {
+        return bookingId;
+    }
+
+    public BookingRequest getRequest() {
+        return request;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    @Override
+    public void close() {
+
+        if (bookingId == null || bookingId <= 0) {
+            return;
+        }
+
+        Response existingBooking =
+                bookingService.getBookingById(bookingId);
+
+        if (existingBooking.statusCode() == 404) {
+            bookingId = null;
+            return;
+        }
+
+        existingBooking.then().statusCode(200);
+
+        String actualFirstname =
+                existingBooking.jsonPath().getString("firstname");
+
+        assertEquals(
+                actualFirstname,
+                request.firstname(),
+                "Cleanup refused: booking ownership mismatch"
+        );
+
+        bookingService.deleteBooking(bookingId, token)
+                .then()
+                .statusCode(201);
+
+        bookingId = null;
+    }
+}

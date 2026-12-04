@@ -2,7 +2,6 @@ package com.portfolio.api.specs;
 
 import com.portfolio.api.config.ConfigManager;
 import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 
 public final class RequestSpecFactory {
@@ -21,8 +20,8 @@ public final class RequestSpecFactory {
 
         return new RequestSpecBuilder()
                 .addRequestSpecification(baseSpec())
-                .setContentType(ContentType.JSON)
-                .setAccept(ContentType.JSON)
+                .setContentType("application/json")
+                .setAccept("application/json")
                 .build();
     }
 }

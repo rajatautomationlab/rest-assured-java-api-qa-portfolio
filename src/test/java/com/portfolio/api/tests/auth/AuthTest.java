@@ -2,10 +2,13 @@ package com.portfolio.api.tests.auth;
 
 import com.portfolio.api.config.ConfigManager;
 import com.portfolio.api.services.AuthService;
+import com.portfolio.api.utils.TokenManager;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import org.testng.annotations.Test;
 
 import static org.hamcrest.Matchers.*;
+import static org.testng.Assert.assertFalse;
 
 public class AuthTest {
 
@@ -17,16 +20,22 @@ public class AuthTest {
     )
     public void verifyValidAuthentication() {
 
-        authService.authenticate(
-                        ConfigManager.getUsername(),
-                        ConfigManager.getPassword()
-                )
-                .then()
+        Response response = authService.authenticate(
+                ConfigManager.getUsername(),
+                ConfigManager.getPassword()
+        );
+
+        response.then()
                 .statusCode(200)
                 .contentType(ContentType.JSON)
                 .body("token", notNullValue())
                 .body("token", not(blankOrNullString()))
                 .body("reason", nullValue());
+
+        String token = TokenManager.requireToken(response);
+
+        assertFalse(token.isBlank(),
+                "Authentication token must not be blank");
     }
 
     @Test(

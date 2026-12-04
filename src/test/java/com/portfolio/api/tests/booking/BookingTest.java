@@ -6,6 +6,7 @@ import com.portfolio.api.services.BookingService;
 import com.portfolio.api.testdata.BookingDataFactory;
 import com.portfolio.api.testdata.BookingFixture;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import org.testng.annotations.Test;
 
 import java.util.List;
@@ -212,10 +213,21 @@ public class BookingTest {
             int bookingId,
             BookingRequest expectedBooking) {
 
+        Response response =
+                bookingService.getBookingById(bookingId);
+
+        assertEquals(
+                response.statusCode(),
+                200,
+                "Failed to retrieve booking ID: " + bookingId
+                        + " | Customer: "
+                        + expectedBooking.firstname()
+                        + " | Response: "
+                        + response.asString()
+        );
+
         BookingRequest actualBooking =
-                bookingService.getBookingById(bookingId)
-                        .then()
-                        .statusCode(200)
+                response.then()
                         .contentType(ContentType.JSON)
                         .extract()
                         .as(BookingRequest.class);

@@ -34,6 +34,14 @@ The framework is designed to support functional, integration, negative, contract
 - TestNG group-based execution
 - Cross-platform Maven Wrapper
 - Build failure when no tests are executed
+- Immutable Java Records for API request and response models
+- Dynamic authentication token generation
+- Complete booking CRUD automation
+- UUID-based dynamic test data generation
+- Independent test fixtures using AutoCloseable
+- Automatic test data cleanup
+- Persisted resource state validation
+- End-to-end API business workflow testing
 
 ## Application Under Test
 
@@ -51,11 +59,18 @@ src/
     │   └── com/portfolio/api/
     │       ├── config/
     │       ├── constants/
+    │       ├── models/
+    │       │   ├── request/
+    │       │   └── response/
     │       ├── specs/
     │       ├── services/
+    │       ├── testdata/
+    │       ├── utils/
     │       └── tests/
     │           ├── auth/
-    │           └── health/
+    │           ├── booking/
+    │           ├── health/
+    │           └── workflow/
     └── resources/
         └── config/
             └── config.properties
@@ -72,11 +87,21 @@ src/
 
 ## Automated Test Coverage
 
-| Test ID | Scenario | Method | Endpoint | Group |
-|---|---|---|---|---|
-| TC_API_001 | Verify API health | GET | /ping | Smoke, Regression |
-| TC_API_002 | Valid authentication | POST | /auth | Smoke, Regression |
-| TC_API_003 | Invalid authentication | POST | /auth | Negative, Regression |
+| Test ID | Scenario | Method | Group |
+|---|---|---|---|
+| TC_API_001 | API health check | GET | Smoke, Regression |
+| TC_API_002 | Valid authentication | POST | Smoke, Regression |
+| TC_API_003 | Invalid authentication | POST | Negative, Regression |
+| TC_API_004 | Retrieve booking IDs | GET | Smoke, Regression |
+| TC_API_005 | Create booking | POST | Regression |
+| TC_API_006 | Retrieve booking by ID | GET | Regression |
+| TC_API_007 | Complete booking update | PUT | Regression |
+| TC_API_008 | Partial booking update | PATCH | Regression |
+| TC_API_009 | Delete booking | DELETE | Regression |
+| TC_API_010 | Filter bookings by customer name | GET | Regression |
+| TC_API_011 | Complete booking lifecycle | Multiple | E2E, Regression |
+
+**Total automated test cases: 11**
 
 ## Getting Started
 
@@ -115,6 +140,7 @@ cd rest-assured-java-api-qa-portfolio
 .\mvnw.cmd test "-Dgroups=smoke"
 .\mvnw.cmd test "-Dgroups=negative"
 .\mvnw.cmd test "-Dgroups=regression"
+.\mvnw.cmd test "-Dgroups=e2e"
 ```
 
 ## Environment Configuration
@@ -135,16 +161,19 @@ The default credentials belong to the publicly documented demonstration API. Rea
 
 ## Test Execution Results
 
-Verified on December 4, 2026, using Windows 11 and OpenJDK 25.0.2.
+Verified on December 4, 2026, using Windows 11, OpenJDK 25.0.2 and Maven Wrapper.
 
 | Suite | Executed | Passed | Failed | Skipped |
 |---|---:|---:|---:|---:|
-| Smoke | 2 | 2 | 0 | 0 |
-| Negative | 1 | 1 | 0 | 0 |
-| Regression | 3 | 3 | 0 | 0 |
-| Maven Wrapper execution | 3 | 3 | 0 | 0 |
+| Full regression | 11 | 11 | 0 | 0 |
+| Booking CRUD suite | 7 | 7 | 0 | 0 |
+| Smoke suite | 3 | 3 | 0 | 0 |
+| Negative suite | 1 | 1 | 0 | 0 |
+| E2E suite | 1 | 1 | 0 | 0 |
 
-Three unique test cases and nine successful test invocations across four verification runs.
+The framework validates HTTP responses, business data, persisted resource state and complete booking lifecycle transitions.
+
+Test execution uses dynamically generated data and independent fixtures with automated cleanup.
 
 ## Test Reports
 
@@ -162,10 +191,18 @@ target/surefire-reports/
 - Java 17 target compilation has been verified on JDK 25; execution on a Java 17 runtime is pending.
 - Structured logging and enhanced failure diagnostics are planned for a later phase.
 
+### Resolved Content Negotiation Issue
+
+During booking creation testing, the API returned HTTP 418 instead of the expected HTTP 200.
+
+Request and response inspection identified that REST Assured expanded the JSON Accept header into multiple media types. Configuring an explicit application/json Accept header resolved the issue.
+
+The fix was implemented centrally in the request specification and verified through isolated retesting and full regression execution.
+
 ## Project Roadmap
 
 - [x] A1 — Framework foundation and initial API tests
-- [ ] A2 — Authentication, CRUD automation and data models
+- [x] A2 — Authentication, CRUD automation and data models
 - [ ] A3 — Schema validation, boundary and negative testing
 - [ ] A4 — Allure reporting, failure diagnostics and parallel execution
 - [ ] A5 — Docker and GitHub Actions CI/CD

@@ -16,6 +16,7 @@ public final class BookingFixture implements AutoCloseable {
     private final String token;
 
     private Integer bookingId;
+    private Response creationResponse;
 
     private BookingFixture(BookingRequest request) {
 
@@ -49,22 +50,27 @@ public final class BookingFixture implements AutoCloseable {
 
     private void createBooking() {
 
-        Response response = bookingService.createBooking(request);
+        creationResponse = bookingService.createBooking(request);
 
-        response.then()
+        creationResponse.then()
                 .statusCode(200)
                 .contentType(ContentType.JSON);
 
-        bookingId = response.jsonPath()
+        bookingId = creationResponse.jsonPath()
                 .getObject("bookingid", Integer.class);
 
-        assertNotNull(bookingId, "Booking ID must not be null");
+        assertNotNull(
+                bookingId,
+                "Booking ID must not be null"
+        );
 
-        assertTrue(bookingId > 0,
-                "Booking ID must be positive");
+        assertTrue(
+                bookingId > 0,
+                "Booking ID must be positive"
+        );
 
         BookingResponse createdBooking =
-                response.as(BookingResponse.class);
+                creationResponse.as(BookingResponse.class);
 
         assertEquals(
                 createdBooking.booking(),
@@ -83,6 +89,10 @@ public final class BookingFixture implements AutoCloseable {
 
     public String getToken() {
         return token;
+    }
+
+    public Response getCreationResponse() {
+        return creationResponse;
     }
 
     @Override

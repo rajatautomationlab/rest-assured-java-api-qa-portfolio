@@ -108,4 +108,23 @@ public class BookingService {
 
         return request;
     }
+
+    public Response createBookingWithCustomPayload(
+            Map<String, Object> payload) {
+
+        return given()
+                .spec(RequestSpecFactory.jsonSpec())
+                .body(payload)
+                .when()
+                .post(ApiEndpoints.BOOKING);
+    }
+
+    public Response createBookingWithRawJson(String rawJson) {
+
+        return given()
+                .spec(RequestSpecFactory.jsonSpec())
+                .body(rawJson)
+                .when()
+                .post(ApiEndpoints.BOOKING);
+    }
 }

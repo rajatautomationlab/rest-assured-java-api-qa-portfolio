@@ -42,6 +42,13 @@ The framework is designed to support functional, integration, negative, contract
 - Automatic test data cleanup
 - Persisted resource state validation
 - End-to-end API business workflow testing
+- JSON Schema-based API contract validation
+- Negative payload and authorization testing
+- Data-driven testing using TestNG DataProvider
+- Price boundary and booking date validation
+- Unsupported media type validation
+- Known-defect isolation and independent defect retesting
+- Ownership-based cleanup of unexpectedly created test resources
 
 ## Application Under Test
 
@@ -53,27 +60,38 @@ The framework is designed to support functional, integration, negative, contract
 ## Framework Architecture
 
 ```text
-src/
-└── test/
-    ├── java/
-    │   └── com/portfolio/api/
-    │       ├── config/
-    │       ├── constants/
-    │       ├── models/
-    │       │   ├── request/
-    │       │   └── response/
-    │       ├── specs/
-    │       ├── services/
-    │       ├── testdata/
-    │       ├── utils/
-    │       └── tests/
-    │           ├── auth/
-    │           ├── booking/
-    │           ├── health/
-    │           └── workflow/
-    └── resources/
-        └── config/
-            └── config.properties
+rest-assured-java-api-qa-portfolio/
+├── docs/
+│   └── known-api-defects.md
+├── src/
+│   └── test/
+│       ├── java/
+│       │   └── com/portfolio/api/
+│       │       ├── config/
+│       │       ├── constants/
+│       │       ├── models/
+│       │       │   ├── request/
+│       │       │   └── response/
+│       │       ├── specs/
+│       │       ├── services/
+│       │       ├── testdata/
+│       │       ├── utils/
+│       │       └── tests/
+│       │           ├── auth/
+│       │           ├── booking/
+│       │           ├── boundary/
+│       │           ├── contract/
+│       │           ├── health/
+│       │           ├── negative/
+│       │           └── workflow/
+│       └── resources/
+│           ├── config/
+│           │   └── config.properties
+│           └── schemas/
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+└── README.md
 ```
 
 | Layer | Responsibility |
@@ -84,6 +102,9 @@ src/
 | Services | API request execution |
 | Tests | Business and response assertions |
 | Resources | External test configuration |
+
+## Automated Test Coverage
+
 
 ## Automated Test Coverage
 
@@ -100,6 +121,38 @@ src/
 | TC_API_009 | Delete booking | DELETE | Regression |
 | TC_API_010 | Filter bookings by customer name | GET | Regression |
 | TC_API_011 | Complete booking lifecycle | Multiple | E2E, Regression |
+| TC_API_012 | Authentication response schema | POST | Contract, Regression |
+| TC_API_013 | Create booking response schema | POST | Contract, Regression |
+| TC_API_014 | Retrieve booking response schema | GET | Contract, Regression |
+| TC_API_015 | Booking IDs response schema | GET | Contract, Regression |
+| TC_API_016 | Retrieve nonexistent booking | GET | Negative, Regression |
+| TC_API_017 | Update booking without authentication | PUT | Negative, Authorization, Regression |
+| TC_API_018 | Partial update with invalid token | PATCH | Negative, Authorization, Regression |
+| TC_API_019 | Delete booking without authentication | DELETE | Negative, Authorization, Regression |
+| TC_API_020 | Missing mandatory booking field | POST | Negative, Known-defect |
+| TC_API_021 | Invalid booking field data type | POST | Negative, Known-defect |
+| TC_API_022 | Malformed JSON request | POST | Negative, Regression |
+| TC_API_023 | Data-driven price boundary testing | POST, GET | Boundary, Data-driven, Regression |
+| TC_API_024 | Invalid booking date combinations | POST | Boundary, Negative, Data-driven, Known-defect |
+| TC_API_025 | Data-driven invalid authentication | POST | Negative, Data-driven, Regression |
+| TC_API_026 | Unsupported content type | POST | Negative, Known-defect |
+
+### Coverage Summary
+
+| Metric | Count |
+|---|---:|
+| Unique automated test cases | 26 |
+| Total test invocations | 32 |
+| Stable unique test cases | 22 |
+| Stable test invocations | 27 |
+| Known-defect test invocations | 5 |
+| Documented API findings | 4 |
+
+Parameterized tests execute multiple data sets through TestNG DataProvider.
+
+Price testing includes exploratory positive integer edge values rather than officially specified business limits.
+
+Known-defect tests preserve their original validation assertions and are excluded only from the stable regression suite.
 
 **Total automated test cases: 11**
 
@@ -120,28 +173,51 @@ git clone https://github.com/rajatautomationlab/rest-assured-java-api-qa-portfol
 cd rest-assured-java-api-qa-portfolio
 ```
 
+
 ## Test Execution
 
-### Windows
+### Stable Regression — Windows
 
 ```powershell
-.\mvnw.cmd clean test
+.\mvnw.cmd clean test "-DexcludedGroups=known-defect"
 ```
 
-### Linux / macOS
+### Stable Regression — Linux / macOS
 
 ```bash
-./mvnw clean test
+./mvnw clean test "-DexcludedGroups=known-defect"
 ```
 
 ### Group-Based Execution — Windows
 
 ```powershell
 .\mvnw.cmd test "-Dgroups=smoke"
-.\mvnw.cmd test "-Dgroups=negative"
-.\mvnw.cmd test "-Dgroups=regression"
+.\mvnw.cmd test "-Dgroups=contract"
+.\mvnw.cmd test "-Dgroups=negative" "-DexcludedGroups=known-defect"
+.\mvnw.cmd test "-Dgroups=regression" "-DexcludedGroups=known-defect"
+.\mvnw.cmd test "-Dgroups=boundary" "-DexcludedGroups=known-defect"
+.\mvnw.cmd test "-Dgroups=data-driven" "-DexcludedGroups=known-defect"
+.\mvnw.cmd test "-Dgroups=authorization"
 .\mvnw.cmd test "-Dgroups=e2e"
 ```
+
+### Known-Defect Retesting
+
+```powershell
+.\mvnw.cmd test "-Dgroups=known-defect"
+```
+
+Known-defect execution is expected to fail while the documented API validation findings remain reproducible.
+
+### Full Unrestricted Execution
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+This command includes all test cases, including known defects, and may result in a failed Maven build.
+
+For details, see [Known API Defects](docs/known-api-defects.md).
 
 ## Environment Configuration
 
@@ -159,21 +235,41 @@ Supported environment variables:
 
 The default credentials belong to the publicly documented demonstration API. Real environment credentials should be supplied securely through environment variables.
 
+
 ## Test Execution Results
 
-Verified on December 4, 2026, using Windows 11, OpenJDK 25.0.2 and Maven Wrapper.
+Latest A3 verification: 06 December 2026.
+
+Execution environment: Windows 11, OpenJDK 25.0.2 and Maven Wrapper.
 
 | Suite | Executed | Passed | Failed | Skipped |
 |---|---:|---:|---:|---:|
-| Full regression | 11 | 11 | 0 | 0 |
-| Booking CRUD suite | 7 | 7 | 0 | 0 |
-| Smoke suite | 3 | 3 | 0 | 0 |
-| Negative suite | 1 | 1 | 0 | 0 |
-| E2E suite | 1 | 1 | 0 | 0 |
+| Stable regression | 27 | 27 | 0 | 0 |
+| Stable boundary suite | 4 | 4 | 0 | 0 |
+| Stable negative suite | 9 | 9 | 0 | 0 |
+| Data-driven authentication | 3 | 3 | 0 | 0 |
+| Known-defect retesting | 5 | 0 | 5 | 0 |
 
-The framework validates HTTP responses, business data, persisted resource state and complete booking lifecycle transitions.
+**Stable regression pass rate: 100%**
 
-Test execution uses dynamically generated data and independent fixtures with automated cleanup.
+All four documented API findings were reproduced across five known-defect test invocations.
+
+Stable regression excludes known-defect tests without modifying their original assertions.
+
+The reported suites overlap and their individual execution counts should not be added together.
+
+### Known API Findings
+
+| Defect ID | Finding | Expected HTTP | Actual HTTP |
+|---|---|---|---|
+| BUG_API_001 | Missing mandatory field | 400/422 | 500 |
+| BUG_API_002 | Invalid price data type | 400/422 | 200 |
+| BUG_API_003 | Invalid booking date combinations | 400/422 | 200 |
+| BUG_API_004 | Unsupported content type | 415 | 500 |
+
+See the [defect documentation](docs/known-api-defects.md) for reproduction steps, observed behaviour, suggested severity and business impact.
+
+The expected validation behaviours are portfolio testing expectations and have not been formally approved by the application maintainers.
 
 ## Test Reports
 
@@ -203,7 +299,7 @@ The fix was implemented centrally in the request specification and verified thro
 
 - [x] A1 — Framework foundation and initial API tests
 - [x] A2 — Authentication, CRUD automation and data models
-- [ ] A3 — Schema validation, boundary and negative testing
+- [x] A3 — Schema validation, boundary and negative testing
 - [ ] A4 — Allure reporting, failure diagnostics and parallel execution
 - [ ] A5 — Docker and GitHub Actions CI/CD
 - [ ] A6 — Test strategy, coverage matrix and portfolio documentation

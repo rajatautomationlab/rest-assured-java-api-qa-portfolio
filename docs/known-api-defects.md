@@ -217,3 +217,27 @@ The identified behaviours were observed against a shared public demonstration AP
 Severity and priority are proposed assessments. The defects have not been submitted to or triaged by the application maintainers.
 
 Backend root causes and permanent fixes remain outside the scope of this automation repository.
+
+## Final A3 Verification
+
+**Verification Date:** 06 December 2026
+
+| Defect ID | Test Case | Invocations | Retest Result |
+|---|---|---:|---|
+| BUG_API_001 | TC_API_020 | 1 | Reproduced |
+| BUG_API_002 | TC_API_021 | 1 | Reproduced |
+| BUG_API_003 | TC_API_024 | 2 | Reproduced |
+| BUG_API_004 | TC_API_026 | 1 | Reproduced |
+
+### Execution Summary
+
+- Stable regression: 27 passed, 0 failed.
+- Known-defect retesting: 5 executed, 5 expected assertion failures.
+- Total test invocations covered across both suites: 32.
+- Documented API findings: 4.
+
+All known-defect assertions remain unchanged.
+
+The stable regression passed independently while all documented validation findings remained reproducible.
+
+The API findings remain open. Backend root causes and application fixes have not been verified.

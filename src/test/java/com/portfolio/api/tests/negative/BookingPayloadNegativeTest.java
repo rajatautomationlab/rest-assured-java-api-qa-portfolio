@@ -7,6 +7,8 @@ import com.portfolio.api.testdata.BookingDataFactory;
 import com.portfolio.api.utils.TokenManager;
 import io.restassured.response.Response;
 import org.testng.annotations.Test;
+import org.testng.annotations.DataProvider;
+import java.time.LocalDate;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -100,6 +102,130 @@ public class BookingPayloadNegativeTest {
                         + " | Response: "
                         + response.asString()
         );
+    }
+
+    @DataProvider(
+            name = "invalidBookingDateData",
+            parallel = false
+    )
+    public Object[][] invalidBookingDateData() {
+
+        return new Object[][]{
+                {"Checkout before checkin", -1},
+                {"Checkout equal to checkin", 0}
+        };
+    }
+
+    @Test(
+            groups = {
+                    "negative",
+                    "boundary",
+                    "data-driven",
+                    "regression",
+                    "known-defect"
+            },
+            dataProvider = "invalidBookingDateData",
+            description = "TC_API_024 - Reject invalid booking date combinations [BUG_API_003]"
+    )
+    public void verifyInvalidBookingDates(
+            String scenario,
+            int checkoutOffset) {
+
+        Map<String, Object> payload = createValidPayload();
+
+        LocalDate checkin = LocalDate.now().plusDays(7);
+
+        LocalDate checkout = checkin.plusDays(checkoutOffset);
+
+        payload.put(
+                "bookingdates",
+                Map.of(
+                        "checkin", checkin.toString(),
+                        "checkout", checkout.toString()
+                )
+        );
+
+        verifyRejectedPayload(
+                payload,
+                "TC_API_024 - " + scenario
+                        + " | Checkin: " + checkin
+                        + " | Checkout: " + checkout
+        );
+    }
+
+
+    @Test(
+            groups = {
+                    "negative",
+                    "regression",
+                    "known-defect"
+            },
+            description = "TC_API_026 - Reject unsupported content type [BUG_API_004]"
+    )
+    public void verifyUnsupportedContentType() {
+
+        Map<String, Object> payload = createValidPayload();
+
+        String rawPayload = """
+            {
+                "firstname": "%s",
+                "lastname": "Automation",
+                "totalprice": 2500,
+                "depositpaid": true,
+                "bookingdates": {
+                    "checkin": "%s",
+                    "checkout": "%s"
+                },
+                "additionalneeds": "Breakfast"
+            }
+            """.formatted(
+                payload.get("firstname"),
+                LocalDate.now().plusDays(7),
+                LocalDate.now().plusDays(12)
+        );
+
+        String token = TokenManager.generateToken();
+
+        Response response =
+                bookingService.createBookingWithContentType(
+                        rawPayload,
+                        "text/plain"
+                );
+
+        try {
+
+            assertEquals(
+                    response.statusCode(),
+                    415,
+                    "TC_API_026 - Unsupported content type"
+                            + " | Expected HTTP 415"
+                            + " | Actual HTTP "
+                            + response.statusCode()
+                            + " | Response: "
+                            + response.asString()
+            );
+
+        } catch (AssertionError failure) {
+
+            if (response.statusCode() >= 200
+                    && response.statusCode() < 300) {
+
+                try {
+
+                    cleanupUnexpectedBooking(
+                            payload,
+                            response,
+                            token
+                    );
+
+                } catch (RuntimeException | Error cleanupFailure) {
+
+                    failure.addSuppressed(cleanupFailure);
+                }
+            }
+
+            throw failure;
+        }
     }
 
     /*

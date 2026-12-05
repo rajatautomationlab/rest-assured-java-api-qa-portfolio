@@ -40,6 +40,19 @@ public class BookingService {
                 .post(ApiEndpoints.BOOKING);
     }
 
+    public Response createBookingWithContentType(
+            String rawPayload,
+            String contentType) {
+
+        return given()
+                .spec(RequestSpecFactory.baseSpec())
+                .contentType(contentType)
+                .accept("application/json")
+                .body(rawPayload)
+                .when()
+                .post(ApiEndpoints.BOOKING);
+    }
+
     public Response updateBooking(
             int bookingId,
             BookingRequest booking,

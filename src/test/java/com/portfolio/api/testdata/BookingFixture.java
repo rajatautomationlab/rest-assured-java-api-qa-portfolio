@@ -9,7 +9,7 @@ import io.restassured.response.Response;
 
 import static org.testng.Assert.*;
 
-public final class BookingFixture implements AutoCloseable {
+public final class  BookingFixture implements AutoCloseable {
 
     private final BookingService bookingService;
     private final BookingRequest request;
@@ -27,20 +27,31 @@ public final class BookingFixture implements AutoCloseable {
 
     public static BookingFixture create() {
 
-        BookingFixture fixture = new BookingFixture(
+        return create(
                 BookingDataFactory.createValidBooking()
         );
+    }
+
+    public static BookingFixture create(
+            BookingRequest request) {
+
+        BookingFixture fixture =
+                new BookingFixture(request);
 
         try {
 
             fixture.createBooking();
+
             return fixture;
 
         } catch (RuntimeException | Error failure) {
 
             try {
+
                 fixture.close();
+
             } catch (RuntimeException | Error cleanupFailure) {
+
                 failure.addSuppressed(cleanupFailure);
             }
 

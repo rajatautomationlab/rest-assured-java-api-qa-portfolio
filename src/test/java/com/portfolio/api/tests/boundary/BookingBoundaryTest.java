@@ -5,12 +5,23 @@ import com.portfolio.api.models.request.BookingRequest;
 import com.portfolio.api.services.BookingService;
 import com.portfolio.api.testdata.BookingDataFactory;
 import com.portfolio.api.testdata.BookingFixture;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Owner;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import io.restassured.http.ContentType;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import static org.testng.Assert.assertEquals;
 
+@Epic("Restful Booker API")
+@Feature("Booking Validation")
+@Owner("Rajat Patil")
 public class BookingBoundaryTest {
 
     private final BookingService bookingService =
@@ -39,6 +50,10 @@ public class BookingBoundaryTest {
             dataProvider = "bookingPriceData",
             description = "TC_API_023 - Validate booking price boundary values"
     )
+    @Story("Booking Price Boundaries")
+    @Severity(SeverityLevel.NORMAL)
+    @TmsLink("TC_API_023")
+    @Description("Verify that representative positive prices are returned when a booking is created and later retrieved.")
     public void verifyBookingPrice(
             String scenario,
             int price) {

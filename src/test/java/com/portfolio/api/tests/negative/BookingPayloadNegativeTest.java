@@ -5,6 +5,15 @@ import com.portfolio.api.models.request.BookingRequest;
 import com.portfolio.api.services.BookingService;
 import com.portfolio.api.testdata.BookingDataFactory;
 import com.portfolio.api.utils.TokenManager;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Issue;
+import io.qameta.allure.Owner;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import io.restassured.response.Response;
 import org.testng.annotations.Test;
 import org.testng.annotations.DataProvider;
@@ -16,6 +25,9 @@ import java.util.Map;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
+@Epic("Restful Booker API")
+@Feature("Booking Validation")
+@Owner("Rajat Patil")
 public class BookingPayloadNegativeTest {
 
     private final BookingService bookingService =
@@ -34,6 +46,11 @@ public class BookingPayloadNegativeTest {
             },
             description = "TC_API_020 - Reject missing mandatory booking field [BUG_API_001]"
     )
+    @Story("Required Booking Fields")
+    @Severity(SeverityLevel.NORMAL)
+    @TmsLink("TC_API_020")
+    @Issue("BUG_API_001")
+    @Description("Verify that a booking request missing a mandatory field is rejected with a client error.")
     public void verifyMissingMandatoryField() {
 
         Map<String, Object> payload = createValidPayload();
@@ -59,6 +76,11 @@ public class BookingPayloadNegativeTest {
             },
             description = "TC_API_021 - Reject incorrect booking field data type [BUG_API_002]"
     )
+    @Story("Booking Field Types")
+    @Severity(SeverityLevel.CRITICAL)
+    @TmsLink("TC_API_021")
+    @Issue("BUG_API_002")
+    @Description("Verify that a booking request with an invalid price type is rejected with a client error.")
     public void verifyInvalidFieldDataType() {
 
         Map<String, Object> payload = createValidPayload();
@@ -80,6 +102,10 @@ public class BookingPayloadNegativeTest {
             groups = {"negative", "regression"},
             description = "TC_API_022 - Reject malformed JSON request"
     )
+    @Story("Malformed Booking JSON")
+    @Severity(SeverityLevel.NORMAL)
+    @TmsLink("TC_API_022")
+    @Description("Verify that a booking request containing malformed JSON is rejected.")
     public void verifyMalformedJsonRequest() {
 
         String malformedJson = """
@@ -127,6 +153,11 @@ public class BookingPayloadNegativeTest {
             dataProvider = "invalidBookingDateData",
             description = "TC_API_024 - Reject invalid booking date combinations [BUG_API_003]"
     )
+    @Story("Booking Date Validation")
+    @Severity(SeverityLevel.NORMAL)
+    @TmsLink("TC_API_024")
+    @Issue("BUG_API_003")
+    @Description("Verify that invalid check-in and checkout combinations are rejected with a client error.")
     public void verifyInvalidBookingDates(
             String scenario,
             int checkoutOffset) {
@@ -162,6 +193,11 @@ public class BookingPayloadNegativeTest {
             },
             description = "TC_API_026 - Reject unsupported content type [BUG_API_004]"
     )
+    @Story("Booking Request Content Type")
+    @Severity(SeverityLevel.NORMAL)
+    @TmsLink("TC_API_026")
+    @Issue("BUG_API_004")
+    @Description("Verify that an unsupported booking request content type returns HTTP 415.")
     public void verifyUnsupportedContentType() {
 
         Map<String, Object> payload = createValidPayload();

@@ -5,6 +5,14 @@ import com.portfolio.api.models.request.BookingRequest;
 import com.portfolio.api.services.BookingService;
 import com.portfolio.api.testdata.BookingDataFactory;
 import com.portfolio.api.testdata.BookingFixture;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Owner;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import io.restassured.http.ContentType;
 import org.testng.annotations.Test;
 
@@ -13,6 +21,9 @@ import java.util.Map;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
+@Epic("Restful Booker API")
+@Feature("Booking Management")
+@Owner("Rajat Patil")
 public class BookingLifecycleTest {
 
     private final BookingService bookingService =
@@ -22,6 +33,10 @@ public class BookingLifecycleTest {
             groups = {"regression", "e2e"},
             description = "TC_API_011 - Complete booking lifecycle"
     )
+    @Story("Complete Booking Lifecycle")
+    @Severity(SeverityLevel.BLOCKER)
+    @TmsLink("TC_API_011")
+    @Description("Verify the full booking workflow from creation and retrieval through both update types and deletion.")
     public void verifyCompleteBookingLifecycle() {
 
         // Step 1: Create a unique booking

@@ -5,6 +5,14 @@ import com.portfolio.api.models.request.BookingRequest;
 import com.portfolio.api.services.BookingService;
 import com.portfolio.api.testdata.BookingDataFactory;
 import com.portfolio.api.testdata.BookingFixture;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Owner;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.testng.annotations.Test;
@@ -15,6 +23,9 @@ import java.util.Map;
 import static org.hamcrest.Matchers.*;
 import static org.testng.Assert.*;
 
+@Epic("Restful Booker API")
+@Feature("Booking Management")
+@Owner("Rajat Patil")
 public class BookingTest {
 
     private final BookingService bookingService =
@@ -24,6 +35,10 @@ public class BookingTest {
             groups = {"smoke", "regression"},
             description = "TC_API_004 - Retrieve booking IDs"
     )
+    @Story("List Booking IDs")
+    @Severity(SeverityLevel.NORMAL)
+    @TmsLink("TC_API_004")
+    @Description("Verify that the booking list returns a JSON array with positive booking IDs.")
     public void verifyGetAllBookings() {
 
         bookingService.getAllBookings()
@@ -43,6 +58,10 @@ public class BookingTest {
             groups = {"regression"},
             description = "TC_API_005 - Create a new booking"
     )
+    @Story("Create Booking")
+    @Severity(SeverityLevel.CRITICAL)
+    @TmsLink("TC_API_005")
+    @Description("Verify that a new booking receives a valid ID and its details are persisted.")
     public void verifyCreateBooking() {
 
         try (BookingFixture fixture = BookingFixture.create()) {
@@ -63,6 +82,10 @@ public class BookingTest {
             groups = {"regression"},
             description = "TC_API_006 - Retrieve booking by ID"
     )
+    @Story("Retrieve Booking")
+    @Severity(SeverityLevel.CRITICAL)
+    @TmsLink("TC_API_006")
+    @Description("Verify that retrieving a booking by ID returns its persisted details.")
     public void verifyGetBookingById() {
 
         try (BookingFixture fixture = BookingFixture.create()) {
@@ -78,6 +101,10 @@ public class BookingTest {
             groups = {"regression"},
             description = "TC_API_007 - Update complete booking"
     )
+    @Story("Update Booking")
+    @Severity(SeverityLevel.CRITICAL)
+    @TmsLink("TC_API_007")
+    @Description("Verify that a complete update returns and persists the replacement booking details.")
     public void verifyUpdateBooking() {
 
         try (BookingFixture fixture = BookingFixture.create()) {
@@ -116,6 +143,10 @@ public class BookingTest {
             groups = {"regression"},
             description = "TC_API_008 - Partially update booking"
     )
+    @Story("Partially Update Booking")
+    @Severity(SeverityLevel.CRITICAL)
+    @TmsLink("TC_API_008")
+    @Description("Verify that a partial update changes the requested fields and preserves the other booking details.")
     public void verifyPartialUpdateBooking() {
 
         try (BookingFixture fixture = BookingFixture.create()) {
@@ -166,6 +197,10 @@ public class BookingTest {
             groups = {"regression"},
             description = "TC_API_009 - Delete booking"
     )
+    @Story("Delete Booking")
+    @Severity(SeverityLevel.CRITICAL)
+    @TmsLink("TC_API_009")
+    @Description("Verify that deleting a booking succeeds and later retrieval returns HTTP 404.")
     public void verifyDeleteBooking() {
 
         try (BookingFixture fixture = BookingFixture.create()) {
@@ -189,6 +224,10 @@ public class BookingTest {
             groups = {"regression"},
             description = "TC_API_010 - Filter bookings by customer name"
     )
+    @Story("Filter Bookings")
+    @Severity(SeverityLevel.NORMAL)
+    @TmsLink("TC_API_010")
+    @Description("Verify that filtering by customer name includes the matching booking ID.")
     public void verifyFilterBookingsByName() {
 
         try (BookingFixture fixture = BookingFixture.create()) {

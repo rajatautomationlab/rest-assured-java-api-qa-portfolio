@@ -41,6 +41,7 @@ replay_pid*
 target/
 
 # Test reports
+.allure/
 allure-results/
 allure-report/
 test-output/

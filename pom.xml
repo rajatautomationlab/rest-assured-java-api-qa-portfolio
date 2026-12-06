@@ -25,6 +25,9 @@
         <jackson.version>3.2.4</jackson.version>
         <maven.compiler.version>3.14.1</maven.compiler.version>
         <maven.surefire.version>3.5.4</maven.surefire.version>
+
+        <allure.version>2.35.5</allure.version>
+        <allure.maven.version>3.1.0</allure.maven.version>
     </properties>
 
     <dependencies>
@@ -69,6 +72,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Allure TestNG Reporting -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-testng</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -91,6 +102,19 @@
                 <version>${maven.surefire.version}</version>
                 <configuration>
                     <failIfNoTests>true</failIfNoTests>
+                </configuration>
+            </plugin>
+
+            <!-- Allure HTML Report Generation -->
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <version>${allure.maven.version}</version>
+                <configuration>
+                    <reportVersion>2.39.0</reportVersion>
+                    <resultsDirectory>
+                        ${project.build.directory}/allure-results
+                    </resultsDirectory>
                 </configuration>
             </plugin>
 

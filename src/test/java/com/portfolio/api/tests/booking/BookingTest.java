@@ -259,10 +259,6 @@ public class BookingTest {
                 response.statusCode(),
                 200,
                 "Failed to retrieve booking ID: " + bookingId
-                        + " | Customer: "
-                        + expectedBooking.firstname()
-                        + " | Response: "
-                        + response.asString()
         );
 
         BookingRequest actualBooking =

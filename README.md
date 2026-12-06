@@ -176,6 +176,29 @@ cd rest-assured-java-api-qa-portfolio
 
 ## Test Execution
 
+### Maven Profiles
+
+Run these from the project root in PowerShell:
+
+```powershell
+.\mvnw.cmd clean test -Psmoke
+.\mvnw.cmd clean test -Pstable
+.\mvnw.cmd clean test -Pcontract
+.\mvnw.cmd clean test -Pknown-defect
+```
+
+The group-based commands below remain available. Stable regression excludes the documented API defects. The known-defect profile preserves assertion failures and their Maven exit status.
+
+### Opt-in Parallel Regression
+
+```powershell
+.\mvnw.cmd clean test allure:report "-Pstable,parallel"
+```
+
+Tests run sequentially by default. The parallel profile runs classes concurrently with two threads by default. Set `-Dqa.parallel.threads=<count>` to override that count. Methods and data providers in each class run sequentially. Each booking fixture owns its booking ID and token and verifies resource ownership during cleanup. Use a conservative thread count against the shared demonstration API.
+
+The A4 verification on 6 December 2026 ran the same 27 stable invocations in both modes. All passed, and the Allure Timeline showed overlapping tests on two workers in the parallel run. Surefire measured 39.99 seconds sequentially and 23.71 seconds in parallel in this run. Timings depend on the shared API and network conditions.
+
 ### Stable Regression — Windows
 
 ```powershell
@@ -279,13 +302,33 @@ Maven Surefire generates execution reports at:
 target/surefire-reports/
 ```
 
+Generate and open the Allure report:
+
+```powershell
+.\mvnw.cmd clean test allure:report -Pstable
+.\mvnw.cmd allure:serve
+```
+
+Allure writes raw results to `target/allure-results/` and the generated report to `target/site/allure-maven-plugin/`. TestNG publishes environment metadata and the known-defect category rules at execution start. Each HTTP attachment shows the route, status, duration, and a sanitized summary. Authentication bodies, sensitive headers, and raw booking values are excluded from attachments.
+
+For a report that preserves the documented assertion failures, use the following diagnostic command and review the actual report counts:
+
+```powershell
+.\mvnw.cmd clean test allure:report -Pknown-defect "-Dmaven.test.failure.ignore=true"
+```
+
+Each clean run replaces the previous build output. Copy a report before running another clean build if you need both for comparison.
+
+### Diagnostic Logs
+
+Logback writes console records with a timestamp, thread, log level, and event fields. Test events include method, case ID, outcome, duration, and argument count when available. Failure and cleanup records include the exception type. Set `-Dqa.log.level=DEBUG` to include test starts and HTTP method, route, status, and timing. The framework logs exclude argument values, credentials, HTTP headers, and payloads.
+
 ## API Behaviour and Known Limitations
 
 - The health-check endpoint returns HTTP 201.
 - Invalid authentication returns HTTP 200 with a rejection reason in the response body.
 - The hosted demonstration API is a shared external environment and may experience availability or test data consistency issues.
 - Java 17 target compilation has been verified on JDK 25; execution on a Java 17 runtime is pending.
-- Structured logging and enhanced failure diagnostics are planned for a later phase.
 
 ### Resolved Content Negotiation Issue
 
@@ -300,7 +343,7 @@ The fix was implemented centrally in the request specification and verified thro
 - [x] A1 — Framework foundation and initial API tests
 - [x] A2 — Authentication, CRUD automation and data models
 - [x] A3 — Schema validation, boundary and negative testing
-- [ ] A4 — Allure reporting, failure diagnostics and parallel execution
+- [x] A4 — Allure reporting, failure diagnostics and parallel execution
 - [ ] A5 — Docker and GitHub Actions CI/CD
 - [ ] A6 — Test strategy, coverage matrix and portfolio documentation
 

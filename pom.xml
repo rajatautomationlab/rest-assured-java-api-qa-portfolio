@@ -28,9 +28,25 @@
 
         <allure.version>2.35.5</allure.version>
         <allure.maven.version>3.1.0</allure.maven.version>
+        <slf4j.version>2.0.19</slf4j.version>
+        <logback.version>1.6.8</logback.version>
     </properties>
 
     <dependencies>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+            <scope>test</scope>
+        </dependency>
 
         <!-- REST Assured API Automation -->
         <dependency>
@@ -120,5 +136,50 @@
 
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>smoke</id>
+            <properties>
+                <groups>smoke</groups>
+            </properties>
+        </profile>
+        <profile>
+            <id>stable</id>
+            <properties>
+                <excludedGroups>known-defect</excludedGroups>
+            </properties>
+        </profile>
+        <profile>
+            <id>contract</id>
+            <properties>
+                <groups>contract</groups>
+            </properties>
+        </profile>
+        <profile>
+            <id>known-defect</id>
+            <properties>
+                <groups>known-defect</groups>
+            </properties>
+        </profile>
+        <profile>
+            <id>parallel</id>
+            <properties>
+                <qa.parallel.threads>2</qa.parallel.threads>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <parallel>classes</parallel>
+                            <threadCount>${qa.parallel.threads}</threadCount>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

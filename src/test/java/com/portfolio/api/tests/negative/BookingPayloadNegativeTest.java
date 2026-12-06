@@ -15,6 +15,8 @@ import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import io.qameta.allure.TmsLink;
 import io.restassured.response.Response;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.annotations.Test;
 import org.testng.annotations.DataProvider;
 import java.time.LocalDate;
@@ -29,6 +31,8 @@ import static org.testng.Assert.assertTrue;
 @Feature("Booking Validation")
 @Owner("Rajat Patil")
 public class BookingPayloadNegativeTest {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(BookingPayloadNegativeTest.class);
 
     private final BookingService bookingService =
             new BookingService();
@@ -125,8 +129,6 @@ public class BookingPayloadNegativeTest {
                 response.statusCode(),
                 400,
                 "Malformed JSON must be rejected"
-                        + " | Response: "
-                        + response.asString()
         );
     }
 
@@ -237,8 +239,7 @@ public class BookingPayloadNegativeTest {
                             + " | Expected HTTP 415"
                             + " | Actual HTTP "
                             + response.statusCode()
-                            + " | Response: "
-                            + response.asString()
+                            + " | Response: [omitted]"
             );
 
         } catch (AssertionError failure) {
@@ -256,6 +257,8 @@ public class BookingPayloadNegativeTest {
 
                 } catch (RuntimeException | Error cleanupFailure) {
 
+                    LOGGER.warn("event=unexpected_booking_cleanup_failed exception_type={}",
+                            cleanupFailure.getClass().getSimpleName());
                     failure.addSuppressed(cleanupFailure);
                 }
             }
@@ -322,8 +325,7 @@ public class BookingPayloadNegativeTest {
                             + " | Expected HTTP 400 or 422"
                             + " | Actual HTTP "
                             + response.statusCode()
-                            + " | Response: "
-                            + response.asString()
+                            + " | Response: [omitted]"
             );
 
         } catch (AssertionError failure) {
@@ -341,6 +343,8 @@ public class BookingPayloadNegativeTest {
 
                 } catch (RuntimeException | Error cleanupFailure) {
 
+                    LOGGER.warn("event=unexpected_booking_cleanup_failed exception_type={}",
+                            cleanupFailure.getClass().getSimpleName());
                     failure.addSuppressed(cleanupFailure);
                 }
             }

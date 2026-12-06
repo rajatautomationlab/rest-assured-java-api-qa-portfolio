@@ -1,6 +1,7 @@
 package com.portfolio.api.specs;
 
 import com.portfolio.api.config.ConfigManager;
+import com.portfolio.api.reporting.AllureHttpFilter;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.specification.RequestSpecification;
 
@@ -13,6 +14,7 @@ public final class RequestSpecFactory {
 
         return new RequestSpecBuilder()
                 .setBaseUri(ConfigManager.getBaseUrl())
+                .addFilter(new AllureHttpFilter())
                 .build();
     }
 

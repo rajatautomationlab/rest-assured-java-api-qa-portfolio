@@ -1,0 +1,30 @@
+[
+  {
+    "name": "BUG_API_001 - Missing mandatory field",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s)^TC_API_020 - Missing lastname \\| Expected HTTP 400 or 422 \\| Actual HTTP 500 \\| Response: .*"
+  },
+  {
+    "name": "BUG_API_002 - Invalid price type accepted",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s)^TC_API_021 - Invalid totalprice data type \\| Expected HTTP 400 or 422 \\| Actual HTTP 200 \\| Response: .*"
+  },
+  {
+    "name": "BUG_API_003 - Invalid booking dates accepted",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s)^TC_API_024 - Checkout (?:before|equal to) checkin \\| Checkin: \\d{4}-\\d{2}-\\d{2} \\| Checkout: \\d{4}-\\d{2}-\\d{2} \\| Expected HTTP 400 or 422 \\| Actual HTTP 200 \\| Response: .*"
+  },
+  {
+    "name": "BUG_API_004 - Unsupported content type",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": "(?s)^TC_API_026 - Unsupported content type \\| Expected HTTP 415 \\| Actual HTTP 500 \\| Response: .*"
+  }
+]

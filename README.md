@@ -1,54 +1,30 @@
 # REST Assured Java API QA Portfolio
 
-A maintainable API test automation framework built using Java, REST Assured, TestNG, and Maven, demonstrating risk-based API testing, reusable framework components, and scalable automation practices.
-
-## Project Overview
-
-This project automates the Restful Booker API and demonstrates practical API testing techniques through a layered automation framework.
-
-The framework is designed to support functional, integration, negative, contract, and regression testing as the project evolves.
+A Java, REST Assured, and TestNG framework for the Restful Booker API. It covers authentication, booking CRUD and lifecycle, response contracts, negative cases, and data-driven boundaries. The same stable suite runs locally, in Docker, and in GitHub Actions.
 
 ## Technology Stack
 
 | Technology | Version / Purpose |
 |---|---|
-| Java | Java 17 compilation target |
+| Java | Java 17 compilation target and verified runtime |
 | REST Assured | 7.0.0 |
 | TestNG | 7.11.0 |
 | Jackson | 3.2.4 |
 | Maven | 3.10.2 |
 | Maven Wrapper | 3.3.4 |
 | Maven Surefire | 3.5.4 |
+| Allure | TestNG adapter 2.35.5, Maven plugin 3.1.0, report engine 2.39.0 |
+| Logging | SLF4J 2.0.19 and Logback 1.6.8 |
 | Git & GitHub | Version control |
 | IntelliJ IDEA | Development environment |
 
 ## Framework Features
 
-- Layered and modular framework architecture
-- Centralized environment configuration
-- Reusable HTTP request specifications
-- Service-layer abstraction
-- JSON request serialization
-- Response status and body validation
-- Positive and negative API testing
-- TestNG group-based execution
-- Cross-platform Maven Wrapper
-- Build failure when no tests are executed
-- Immutable Java Records for API request and response models
-- Dynamic authentication token generation
-- Complete booking CRUD automation
-- UUID-based dynamic test data generation
-- Independent test fixtures using AutoCloseable
-- Automatic test data cleanup
-- Persisted resource state validation
-- End-to-end API business workflow testing
-- JSON Schema-based API contract validation
-- Negative payload and authorization testing
-- Data-driven testing using TestNG DataProvider
-- Price boundary and booking date validation
-- Unsupported media type validation
-- Known-defect isolation and independent defect retesting
-- Ownership-based cleanup of unexpectedly created test resources
+- Reusable API services, request specifications, and immutable request and response models.
+- UUID-based booking data, persisted-state assertions, and ownership-checked cleanup.
+- TestNG groups and Maven profiles for smoke, contract, stable regression, and defect retesting.
+- Allure reports with environment metadata, defect categories, and sanitized HTTP attachments.
+- Structured logs and opt-in class-level parallel regression.
 
 ## Application Under Test
 
@@ -59,83 +35,13 @@ The framework is designed to support functional, integration, negative, contract
 
 ## Framework Architecture
 
-```text
-rest-assured-java-api-qa-portfolio/
-├── docs/
-│   └── known-api-defects.md
-├── src/
-│   └── test/
-│       ├── java/
-│       │   └── com/portfolio/api/
-│       │       ├── config/
-│       │       ├── constants/
-│       │       ├── models/
-│       │       │   ├── request/
-│       │       │   └── response/
-│       │       ├── specs/
-│       │       ├── services/
-│       │       ├── testdata/
-│       │       ├── utils/
-│       │       └── tests/
-│       │           ├── auth/
-│       │           ├── booking/
-│       │           ├── boundary/
-│       │           ├── contract/
-│       │           ├── health/
-│       │           ├── negative/
-│       │           └── workflow/
-│       └── resources/
-│           ├── config/
-│           │   └── config.properties
-│           └── schemas/
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
-└── README.md
-```
-
-| Layer | Responsibility |
-|---|---|
-| Configuration | Environment and runtime configuration |
-| Constants | Centralized API endpoints |
-| Specifications | Reusable HTTP request configuration |
-| Services | API request execution |
-| Tests | Business and response assertions |
-| Resources | External test configuration |
+Tests own the assertions and call services for HTTP operations. Booking fixtures create and clean up their own data. The request specification adds the shared reporting filter, and a TestNG listener prepares Allure metadata and logs execution events. See the [architecture guide](docs/framework-architecture.md) for the request flow, package responsibilities, and execution boundaries.
 
 ## Automated Test Coverage
 
+See the [API test coverage matrix](docs/test-coverage-matrix.md) for the routes, TestNG groups, invocation counts, and documented defects associated with each test case.
 
-## Automated Test Coverage
-
-| Test ID | Scenario | Method | Group |
-|---|---|---|---|
-| TC_API_001 | API health check | GET | Smoke, Regression |
-| TC_API_002 | Valid authentication | POST | Smoke, Regression |
-| TC_API_003 | Invalid authentication | POST | Negative, Regression |
-| TC_API_004 | Retrieve booking IDs | GET | Smoke, Regression |
-| TC_API_005 | Create booking | POST | Regression |
-| TC_API_006 | Retrieve booking by ID | GET | Regression |
-| TC_API_007 | Complete booking update | PUT | Regression |
-| TC_API_008 | Partial booking update | PATCH | Regression |
-| TC_API_009 | Delete booking | DELETE | Regression |
-| TC_API_010 | Filter bookings by customer name | GET | Regression |
-| TC_API_011 | Complete booking lifecycle | Multiple | E2E, Regression |
-| TC_API_012 | Authentication response schema | POST | Contract, Regression |
-| TC_API_013 | Create booking response schema | POST | Contract, Regression |
-| TC_API_014 | Retrieve booking response schema | GET | Contract, Regression |
-| TC_API_015 | Booking IDs response schema | GET | Contract, Regression |
-| TC_API_016 | Retrieve nonexistent booking | GET | Negative, Regression |
-| TC_API_017 | Update booking without authentication | PUT | Negative, Authorization, Regression |
-| TC_API_018 | Partial update with invalid token | PATCH | Negative, Authorization, Regression |
-| TC_API_019 | Delete booking without authentication | DELETE | Negative, Authorization, Regression |
-| TC_API_020 | Missing mandatory booking field | POST | Negative, Known-defect |
-| TC_API_021 | Invalid booking field data type | POST | Negative, Known-defect |
-| TC_API_022 | Malformed JSON request | POST | Negative, Regression |
-| TC_API_023 | Data-driven price boundary testing | POST, GET | Boundary, Data-driven, Regression |
-| TC_API_024 | Invalid booking date combinations | POST | Boundary, Negative, Data-driven, Known-defect |
-| TC_API_025 | Data-driven invalid authentication | POST | Negative, Data-driven, Regression |
-| TC_API_026 | Unsupported content type | POST | Negative, Known-defect |
+The [API test strategy](docs/test-strategy.md) explains which risks the suites cover, when to run them, and how to investigate failures.
 
 ### Coverage Summary
 
@@ -152,9 +58,7 @@ Parameterized tests execute multiple data sets through TestNG DataProvider.
 
 Price testing includes exploratory positive integer edge values rather than officially specified business limits.
 
-Known-defect tests preserve their original validation assertions and are excluded only from the stable regression suite.
-
-**Total automated test cases: 11**
+Known-defect tests preserve their original validation assertions. The stable profile excludes the `known-defect` group, while the known-defect profile selects it explicitly.
 
 ## Getting Started
 
@@ -172,7 +76,6 @@ Maven does not need to be installed separately because the repository includes M
 git clone https://github.com/rajatautomationlab/rest-assured-java-api-qa-portfolio.git
 cd rest-assured-java-api-qa-portfolio
 ```
-
 
 ## Test Execution
 
@@ -199,17 +102,7 @@ Tests run sequentially by default. The parallel profile runs classes concurrentl
 
 The A4 verification on 6 December 2026 ran the same 27 stable invocations in both modes. All passed, and the Allure Timeline showed overlapping tests on two workers in the parallel run. Surefire measured 39.99 seconds sequentially and 23.71 seconds in parallel in this run. Timings depend on the shared API and network conditions.
 
-### Stable Regression — Windows
-
-```powershell
-.\mvnw.cmd clean test "-DexcludedGroups=known-defect"
-```
-
-### Stable Regression — Linux / macOS
-
-```bash
-./mvnw clean test "-DexcludedGroups=known-defect"
-```
+On Linux or macOS, use `./mvnw` in place of `.\mvnw.cmd`. For example, run `./mvnw clean test -Pstable` from the project root.
 
 ### Group-Based Execution — Windows
 
@@ -223,14 +116,6 @@ The A4 verification on 6 December 2026 ran the same 27 stable invocations in bot
 .\mvnw.cmd test "-Dgroups=authorization"
 .\mvnw.cmd test "-Dgroups=e2e"
 ```
-
-### Known-Defect Retesting
-
-```powershell
-.\mvnw.cmd test "-Dgroups=known-defect"
-```
-
-Known-defect execution is expected to fail while the documented API validation findings remain reproducible.
 
 ### Full Unrestricted Execution
 
@@ -279,15 +164,13 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8000/` in your browser. Press `Ctrl+C` in the terminal when done.
 
-A5 verification confirmed 27 stable passes in Docker and GitHub Actions on Java 17. The known-defect suite reproduced five documented assertion failures in both environments. Docker returned exit code `1` for that run, and GitHub Actions uploaded its Surefire and Allure reports.
-
 ## Environment Configuration
 
 The framework resolves configuration in the following priority:
 
 1. Java system properties
 2. Environment variables
-3. Default config.properties file
+3. Defaults in [config.properties](src/test/resources/config/config.properties)
 
 Supported environment variables:
 
@@ -297,41 +180,17 @@ Supported environment variables:
 
 The default credentials belong to the publicly documented demonstration API. Real environment credentials should be supplied securely through environment variables.
 
+## Verified Test Results
 
-## Test Execution Results
+| Run | Environment | Executed | Passed | Failed | Skipped |
+|---|---|---:|---:|---:|---:|
+| Smoke | Docker, Java 17 | 3 | 3 | 0 | 0 |
+| Stable regression | Docker, Java 17 | 27 | 27 | 0 | 0 |
+| Stable regression | GitHub Actions, Java 17 | 27 | 27 | 0 | 0 |
+| Known-defect retest | Docker, Java 17 | 5 | 0 | 5 | 0 |
+| Known-defect retest | GitHub Actions, Java 17 | 5 | 0 | 5 | 0 |
 
-Latest A3 verification: 06 December 2026.
-
-Execution environment: Windows 11, OpenJDK 25.0.2 and Maven Wrapper.
-
-| Suite | Executed | Passed | Failed | Skipped |
-|---|---:|---:|---:|---:|
-| Stable regression | 27 | 27 | 0 | 0 |
-| Stable boundary suite | 4 | 4 | 0 | 0 |
-| Stable negative suite | 9 | 9 | 0 | 0 |
-| Data-driven authentication | 3 | 3 | 0 | 0 |
-| Known-defect retesting | 5 | 0 | 5 | 0 |
-
-**Stable regression pass rate: 100%**
-
-All four documented API findings were reproduced across five known-defect test invocations.
-
-Stable regression excludes known-defect tests without modifying their original assertions.
-
-The reported suites overlap and their individual execution counts should not be added together.
-
-### Known API Findings
-
-| Defect ID | Finding | Expected HTTP | Actual HTTP |
-|---|---|---|---|
-| BUG_API_001 | Missing mandatory field | 400/422 | 500 |
-| BUG_API_002 | Invalid price data type | 400/422 | 200 |
-| BUG_API_003 | Invalid booking date combinations | 400/422 | 200 |
-| BUG_API_004 | Unsupported content type | 415 | 500 |
-
-See the [defect documentation](docs/known-api-defects.md) for reproduction steps, observed behaviour, suggested severity and business impact.
-
-The expected validation behaviours are portfolio testing expectations and have not been formally approved by the application maintainers.
+The stable CI result is from the [post-merge workflow run](https://github.com/rajatautomationlab/rest-assured-java-api-qa-portfolio/actions/runs/47855098550). The known-defect runs reproduced four documented findings across five invocations. See the [defect documentation](docs/known-api-defects.md) for expected and observed responses.
 
 ## Test Reports
 
@@ -384,7 +243,7 @@ The fix was implemented centrally in the request specification and verified thro
 - [x] A3 — Schema validation, boundary and negative testing
 - [x] A4 — Allure reporting, failure diagnostics and parallel execution
 - [x] A5 — Docker and GitHub Actions CI/CD
-- [ ] A6 — Test strategy, coverage matrix and portfolio documentation
+- [x] A6 — Test strategy, coverage matrix and portfolio documentation
 
 ## Related QA Portfolio Projects
 
@@ -393,4 +252,4 @@ The fix was implemented centrally in the request specification and verified thro
 
 ## License
 
-MIT License.
+[MIT License](LICENSE).

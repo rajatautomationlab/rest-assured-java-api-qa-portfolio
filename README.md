@@ -242,6 +242,45 @@ This command includes all test cases, including known defects, and may result in
 
 For details, see [Known API Defects](docs/known-api-defects.md).
 
+## Docker Execution
+
+Start Docker Desktop in Linux container mode. From the project root in PowerShell, build the image and run stable regression:
+
+```powershell
+docker build -t rest-assured-api-qa:local .
+
+$reportDir = (New-Item -ItemType Directory -Path ".\target\docker-stable-$(Get-Date -Format 'yyyyMMdd-HHmmss')").FullName
+docker run --rm --mount "type=bind,source=$reportDir,target=/work/target" rest-assured-api-qa:local
+"Container exit code: $LASTEXITCODE"
+```
+
+The image uses Eclipse Temurin Java 17 and the Maven Wrapper. By default, it runs stable regression and generates the Allure HTML report when tests pass. The bind mount keeps Surefire reports, raw Allure results, and the generated report on the host after the container exits.
+
+To run a different profile, pass Maven arguments after the image name:
+
+```powershell
+docker run --rm rest-assured-api-qa:local test -Psmoke
+```
+
+Use a separate mounted output directory for each run whose reports you want to keep. If you set API overrides in your shell, pass the relevant variables with `--env API_BASE_URL`, `--env API_USERNAME`, and `--env API_PASSWORD` before the image name. Keep credential values out of the Dockerfile.
+
+## GitHub Actions
+
+- **API Stable Regression** runs on pull requests targeting `main` and pushes to `main`. It uses Temurin Java 17 and runs `./mvnw -B -ntp test -Pstable`. A test failure fails the job.
+- **API Known-Defect Retest** runs on demand from **Actions → API Known-Defect Retest → Run workflow**. It runs `-Pknown-defect`. Expect five assertion failures if the documented findings still reproduce.
+
+Both workflows generate an Allure report when test results exist and upload available reports even after test failures. Download `stable-regression-reports` or `known-defect-reports` from the run's **Artifacts** section and extract the entire ZIP. The browser report is under `site/allure-maven-plugin/`. The `allure-results/` directory contains raw report data and attachments.
+
+To view the downloaded report with Python installed, open a terminal in the extracted `site/allure-maven-plugin/` directory and run:
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000/` in your browser. Press `Ctrl+C` in the terminal when done.
+
+A5 verification confirmed 27 stable passes in Docker and GitHub Actions on Java 17. The known-defect suite reproduced five documented assertion failures in both environments. Docker returned exit code `1` for that run, and GitHub Actions uploaded its Surefire and Allure reports.
+
 ## Environment Configuration
 
 The framework resolves configuration in the following priority:
@@ -328,7 +367,7 @@ Logback writes console records with a timestamp, thread, log level, and event fi
 - The health-check endpoint returns HTTP 201.
 - Invalid authentication returns HTTP 200 with a rejection reason in the response body.
 - The hosted demonstration API is a shared external environment and may experience availability or test data consistency issues.
-- Java 17 target compilation has been verified on JDK 25; execution on a Java 17 runtime is pending.
+- Compilation and test execution on Eclipse Temurin Java 17 were verified in Linux Docker containers and GitHub Actions.
 
 ### Resolved Content Negotiation Issue
 
@@ -344,7 +383,7 @@ The fix was implemented centrally in the request specification and verified thro
 - [x] A2 — Authentication, CRUD automation and data models
 - [x] A3 — Schema validation, boundary and negative testing
 - [x] A4 — Allure reporting, failure diagnostics and parallel execution
-- [ ] A5 — Docker and GitHub Actions CI/CD
+- [x] A5 — Docker and GitHub Actions CI/CD
 - [ ] A6 — Test strategy, coverage matrix and portfolio documentation
 
 ## Related QA Portfolio Projects
